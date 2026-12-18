@@ -1,0 +1,92 @@
+{
+    "schemaVersion": 2,
+    "apiVersion": 2,
+    "id": "dory.databend-studio",
+    "name": "Databend",
+    "version": "0.2.0",
+    "publisher": "dorylab",
+    "type": "datasource",
+    "driver": {
+        "id": "databend",
+        "name": "Databend",
+        "entry": "driver/index.cjs",
+        "fields": [
+            {
+                "key": "endpoint",
+                "kind": "text",
+                "label": "Endpoint URL",
+                "labelI18n": {
+                    "zh": "端点地址",
+                    "ja": "エンドポイント URL",
+                    "es": "URL del servidor"
+                },
+                "required": true
+            },
+            {
+                "key": "username",
+                "kind": "text",
+                "label": "Username",
+                "labelI18n": {
+                    "zh": "用户名",
+                    "ja": "ユーザー名",
+                    "es": "Usuario"
+                },
+                "required": true
+            },
+            {
+                "key": "password",
+                "kind": "password",
+                "label": "Password",
+                "labelI18n": {
+                    "zh": "密码",
+                    "ja": "パスワード",
+                    "es": "Contraseña"
+                }
+            },
+            {
+                "key": "database",
+                "kind": "text",
+                "label": "Database",
+                "labelI18n": {
+                    "zh": "数据库",
+                    "ja": "データベース",
+                    "es": "Base de datos"
+                }
+            },
+            {
+                "key": "warehouse",
+                "kind": "text",
+                "label": "Warehouse",
+                "labelI18n": {
+                    "zh": "计算仓库",
+                    "ja": "ウェアハウス",
+                    "es": "Almacén"
+                }
+            },
+            {
+                "key": "role",
+                "kind": "text",
+                "label": "Role",
+                "labelI18n": {
+                    "zh": "角色",
+                    "ja": "ロール",
+                    "es": "Rol"
+                }
+            }
+        ],
+        "capabilities": [
+            "catalog.databases",
+            "catalog.list",
+            "schema.read",
+            "data.scan",
+            "sql.execute",
+            "sql.write",
+            "sql.stream",
+            "data.import",
+            "table.rename"
+        ],
+        "methods": [],
+        "httpEndpoint": "endpoint"
+    },
+    "minHostVersion": "0.41.3"
+}

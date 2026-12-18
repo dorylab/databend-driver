@@ -1,0 +1,14 @@
+{
+    "files": [],
+    "references": [
+        {
+            "path": "tsconfig.tooling.json"
+        },
+        {
+            "path": "tests/tsconfig.json"
+        },
+        {
+            "path": "driver"
+        }
+    ]
+}

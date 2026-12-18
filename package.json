@@ -1,0 +1,38 @@
+{
+    "name": "databend",
+    "private": true,
+    "type": "module",
+    "version": "0.2.0",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "dev": "dory-app dev",
+        "preview": "dory-app preview",
+        "check": "dory-app check",
+        "build": "dory-app build",
+        "package": "dory-app package",
+        "doctor": "dory-app doctor",
+        "docs": "dory-app docs",
+        "generate": "dory-app generate",
+        "typecheck": "dory-app typecheck",
+        "lint": "eslint . --max-warnings 0",
+        "format": "prettier --write \"**/*.{ts,tsx,mjs,css,html,md}\"",
+        "format:check": "prettier --check \"**/*.{ts,tsx,mjs,css,html,md}\"",
+        "pretest": "npm run generate",
+        "test": "vitest run",
+        "package:local": "node scripts/package-local.mjs"
+    },
+    "dependencies": {
+        "@getdory/app-protocol": "file:vendor/getdory-app-protocol-1.0.0.tgz"
+    },
+    "devDependencies": {
+        "@getdory/app-kit": "file:vendor/getdory-app-kit-1.0.0.tgz",
+        "@types/node": "^24",
+        "eslint": "^10.0.0",
+        "prettier": "3.8.1",
+        "typescript": "6.0.2",
+        "typescript-eslint": "^8.76.0",
+        "vitest": "^4.1.0"
+    }
+}

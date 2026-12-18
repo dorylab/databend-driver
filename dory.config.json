@@ -1,0 +1,6 @@
+{
+    "development": {
+        "data": "fixtures/data",
+        "services": "fixtures/services"
+    }
+}
