@@ -1,0 +1,106 @@
+{
+    "id": "dory.databend-studio",
+    "name": "Databend Studio",
+    "publisher": "dorylab",
+    "version": "0.2.2",
+    "minHostVersion": "0.41.0",
+    "schemaVersion": 2,
+    "apiVersion": 2,
+    "ui": {
+        "root": "frontend/out",
+        "entry": "/"
+    },
+    "type": "datasource",
+    "driver": {
+        "capabilities": [
+            "catalog.databases",
+            "catalog.list",
+            "schema.read",
+            "data.scan",
+            "sql.execute",
+            "sql.write"
+        ],
+        "methods": [],
+        "id": "databend",
+        "name": "Databend",
+        "entry": "driver/index.cjs",
+        "fields": [
+            {
+                "key": "endpoint",
+                "kind": "text",
+                "label": "Endpoint URL",
+                "labelI18n": {
+                    "zh": "端点地址",
+                    "ja": "エンドポイント URL",
+                    "es": "URL del servidor"
+                },
+                "required": true
+            },
+            {
+                "key": "username",
+                "kind": "text",
+                "label": "Username",
+                "labelI18n": {
+                    "zh": "用户名",
+                    "ja": "ユーザー名",
+                    "es": "Usuario"
+                },
+                "required": true
+            },
+            {
+                "key": "password",
+                "kind": "password",
+                "label": "Password",
+                "labelI18n": {
+                    "zh": "密码",
+                    "ja": "パスワード",
+                    "es": "Contraseña"
+                }
+            },
+            {
+                "key": "database",
+                "kind": "text",
+                "label": "Database",
+                "labelI18n": {
+                    "zh": "数据库",
+                    "ja": "データベース",
+                    "es": "Base de datos"
+                }
+            },
+            {
+                "key": "warehouse",
+                "kind": "text",
+                "label": "Warehouse",
+                "labelI18n": {
+                    "zh": "计算仓库",
+                    "ja": "ウェアハウス",
+                    "es": "Almacén"
+                }
+            },
+            {
+                "key": "role",
+                "kind": "text",
+                "label": "Role",
+                "labelI18n": {
+                    "zh": "角色",
+                    "ja": "ロール",
+                    "es": "Rol"
+                }
+            }
+        ]
+    },
+    "workspace": {
+        "mode": "composed",
+        "defaultView": "explorer",
+        "views": [
+            {
+                "id": "sql-console",
+                "builtin": "dory.sql-console"
+            },
+            {
+                "id": "explorer",
+                "builtin": "dory.explorer"
+            }
+        ]
+    }
+}

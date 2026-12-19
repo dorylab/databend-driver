@@ -1,0 +1,40 @@
+{
+    "name": "databend-studio",
+    "private": true,
+    "type": "module",
+    "version": "0.2.2",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "dev": "node sync-driver.mjs && dory-app dev",
+        "check": "node sync-driver.mjs && dory-app check",
+        "build": "node sync-driver.mjs && dory-app build",
+        "package": "node sync-driver.mjs && dory-app package",
+        "doctor": "dory-app doctor",
+        "docs": "dory-app docs",
+        "generate": "node sync-driver.mjs && dory-app generate",
+        "typecheck": "node sync-driver.mjs && dory-app typecheck",
+        "lint": "eslint . --max-warnings 0",
+        "format": "prettier --write \"**/*.{ts,tsx,mjs,css,html,md}\"",
+        "format:check": "prettier --check \"**/*.{ts,tsx,mjs,css,html,md}\"",
+        "pretest": "npm run generate",
+        "test": "vitest run tests/driver tests/frontend",
+        "package:local": "node sync-driver.mjs && node package-local.mjs",
+        "prepare": "node sync-driver.mjs"
+    },
+    "dependencies": {
+        "@getdory/app-protocol": "file:vendor/getdory-app-protocol-1.0.0.tgz"
+    },
+    "devDependencies": {
+        "@getdory/app-kit": "file:vendor/getdory-app-kit-1.0.0.tgz",
+        "@types/node": "^24",
+        "eslint": "^10.0.0",
+        "prettier": "3.8.1",
+        "typescript": "6.0.2",
+        "typescript-eslint": "^8.76.0",
+        "vite": "8.4.4",
+        "vitest": "^4.1.0",
+        "@getdory/driver-protocol": "file:../vendor/getdory-app-protocol-1.0.0.tgz"
+    }
+}

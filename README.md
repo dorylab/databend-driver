@@ -28,3 +28,5 @@ Use Node.js 24. The vendor directory includes the matching Dory App Kit and prot
     npm run package:local
 
 For a catalog review build, run npm run package on the target platform. The catalog and local identities have separate connections. [Submission notes](docs/submission.md)
+
+For the Dory development build with native Explorer and SQL Console, see [Databend Studio](studio/README.md).

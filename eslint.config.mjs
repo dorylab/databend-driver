@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 const server = ['node:*', ...builtinModules, '**/driver/**', '**/fixtures/**', '**/backend/**'];
 
 export default [
-    { ignores: ['.dory/**', 'dist/**', 'frontend/out/**', 'playwright-report/**', 'test-results/**', 'coverage/**'] },
+    { ignores: ['studio/**', '.dory/**', 'dist/**', 'frontend/out/**', 'playwright-report/**', 'test-results/**', 'coverage/**'] },
     ...tseslint.configs.recommended,
     {
         files: ['frontend/src/**/*.{ts,tsx}'],

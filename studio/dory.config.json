@@ -1,0 +1,10 @@
+{
+    "frontend": {
+        "toolchain": "vite",
+        "root": "frontend"
+    },
+    "development": {
+        "data": "fixtures/data",
+        "services": "fixtures/services"
+    }
+}
