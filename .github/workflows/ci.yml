@@ -1,5 +1,13 @@
 name: Verify and package
-on: [push, pull_request, workflow_dispatch]
+on:
+    push:
+    pull_request:
+    workflow_dispatch:
+        inputs:
+            publish:
+                description: Publish attested Databend Studio packages
+                type: boolean
+                default: false
 permissions:
     contents: read
 jobs:
@@ -31,7 +39,11 @@ jobs:
                   path: dist/
                   if-no-files-found: error
     studio:
-        runs-on: macos-15
+        strategy:
+            fail-fast: false
+            matrix:
+                runner: [macos-15, ubuntu-24.04, ubuntu-24.04-arm]
+        runs-on: ${{ matrix.runner }}
         defaults:
             run:
                 working-directory: studio
@@ -47,4 +59,47 @@ jobs:
             - run: npm run lint
             - run: npm run format:check
             - run: npm test
+            - run: npm run package
             - run: npm run package:local
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: studio-${{ matrix.runner }}
+                  path: studio/dist/dory.databend-studio-*.doryapp
+                  if-no-files-found: error
+    release:
+        needs: [build, studio]
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: write
+            id-token: write
+            attestations: write
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+              with:
+                  persist-credentials: false
+            - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+              with:
+                  pattern: studio-*
+                  path: packages
+            - name: Stage official Studio packages
+              run: |
+                  set -euo pipefail
+                  version=$(jq -er .version studio/dory.manifest.json)
+                  [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+                  test "$version" = "$(jq -er .version studio/package.json)"
+                  echo "VERSION=$version" >> "$GITHUB_ENV"
+                  mkdir release
+                  for platform in darwin-arm64 linux-x64 linux-arm64; do
+                      cp packages/*/"dory.databend-studio-$version-$platform.doryapp" release/
+                  done
+                  cp studio/docs/*.png release/
+                  (cd release && sha256sum *.doryapp *.png > SHA256SUMS)
+            - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+              with:
+                  subject-path: 'release/*.doryapp'
+            - name: Publish Studio
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Databend Studio v$VERSION" --notes-file studio/docs/release.md release/*

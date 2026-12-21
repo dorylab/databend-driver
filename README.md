@@ -4,6 +4,8 @@
 
 A Dory Data Source App for Databend Cloud and self-hosted Databend. Browse visible databases, filter tables and views, inspect columns and projected rows in Explorer, and run individual statements in the SQL console. Requires Dory Desktop or self-hosted Dory 0.41.3 or later.
 
+For the workbench with Overview, Stage uploads and Time Travel, see [Databend Studio](studio/README.md). It builds separately from this driver.
+
 ## Connect
 
 Create a Databend connection in Dory. For Cloud use the HTTPS tenant endpoint, SQL username and password, database and warehouse from the Connect dialog. For a local query node the usual endpoint is HTTP on port 8000. Role and database are optional. Dory stores connection credentials and sends them only to the driver. Configure the Databend SQL role for the privileges this connection should exercise.

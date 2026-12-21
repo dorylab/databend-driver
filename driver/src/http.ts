@@ -22,6 +22,11 @@ type Page = {
     kill_uri?: string;
     stats?: { write_progress?: { rows: number } };
 };
+// Return a numeric error code only. Server text may contain SQL, data or credentials.
+function sqlError(error: unknown) {
+    const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+    return Object.assign(Error('SQL_ERROR'), Number.isSafeInteger(code) ? { errorCode: code } : {});
+}
 const resultBytes = 2 * 1024 * 1024;
 const pageBytes = 12 * 1024 * 1024;
 export function originFor(remote: Remote) {
@@ -81,10 +86,12 @@ export async function* pages(
     mayWrite = false,
     fetchRequest: DriverNetwork['fetch'] = fetch,
     streaming = false,
+    onQueryId?: (id: string) => void,
 ) {
     signal.throwIfAborted();
     const origin = originFor(remote);
     let id = String(randomUUID());
+    onQueryId?.(id);
     const headers = new Headers({
         Authorization: 'Basic ' + Buffer.from(remote.username + ':' + remote.password).toString('base64'),
         'Content-Type': 'application/json',
@@ -148,14 +155,15 @@ export async function* pages(
                 // Pre-execution SQL errors (e.g. an unavailable role) have no query handle.
                 terminal = true;
                 finalized = true;
-                throw Error('SQL_ERROR');
+                throw sqlError(page.error);
             }
             if (!/^[a-z0-9_-]{1,128}$/i.test(page.id)) throw Error('INVALID_RESPONSE');
             id = page.id;
+            onQueryId?.(id);
             headers.set('X-DATABEND-QUERY-ID', id);
             if (page.node_id) headers.set('X-DATABEND-STICKY-NODE', page.node_id);
             terminal = page.state === 'Failed' || page.state === 'Succeeded';
-            if (page.error || page.state === 'Failed') throw Error('SQL_ERROR');
+            if (page.error || page.state === 'Failed') throw sqlError(page.error);
             if (!columns.length && page.schema?.length) {
                 for (const field of page.schema) {
                     if (typeof field.name !== 'string' || typeof field.type !== 'string') throw Error('INVALID_RESPONSE');
@@ -205,7 +213,7 @@ export async function* pages(
                     const final = await readPage(await request(path() + 'final', 'GET', signal));
                     finalized = true;
                     terminal = final.state === 'Succeeded' || final.state === 'Failed';
-                    if (final.error || final.state !== 'Succeeded') throw Error('SQL_ERROR');
+                    if (final.error || final.state !== 'Succeeded') throw sqlError(final.error);
                     const writes = final.stats?.write_progress?.rows;
                     if (writes !== undefined && Number.isSafeInteger(writes) && writes >= 0 && (writes > 0 || !columns.length))
                         affectedRows = writes;
@@ -246,8 +254,9 @@ export async function query(
     signal: AbortSignal,
     mayWrite = false,
     fetchRequest?: DriverNetwork['fetch'],
+    onQueryId?: (id: string) => void,
 ) {
-    const result = await pages(remote, sql, database, limit, signal, mayWrite, fetchRequest).next();
+    const result = await pages(remote, sql, database, limit, signal, mayWrite, fetchRequest, false, onQueryId).next();
     if (!result.done) throw Error('INVALID_RESPONSE');
     return result.value;
 }

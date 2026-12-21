@@ -20,7 +20,7 @@ export const hello: AppDriver['hello'] = () => ({ protocolVersion: 1, ...feature
 
 type Driver = AppDriver<RemoteConfig>;
 
-function configuration({ remote }: RemoteConfig): Remote {
+export function configuration({ remote }: RemoteConfig): Remote {
     const { endpoint, username, password = '', database, warehouse, role } = remote;
     if (!endpoint || !username || !/^[^:\p{Cc}]+$/u.test(username)) throw Error('INVALID_REQUEST');
     const config = { endpoint, username, password, database, warehouse, role };
@@ -35,7 +35,7 @@ function configuration({ remote }: RemoteConfig): Remote {
 
 // Databend preserves backslashes in identifiers. Backticks allow them
 // unambiguously even at the end of a name; double quotes escape by doubling.
-function identifier(value: string) {
+export function identifier(value: string) {
     if (!value || value.includes('\0')) throw Error('INVALID_IDENTIFIER');
     if (value.includes('\\')) {
         if (value.includes('`')) throw Error('UNSUPPORTED_IDENTIFIER');

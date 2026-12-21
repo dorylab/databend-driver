@@ -2,8 +2,8 @@
     "id": "dory.databend-studio",
     "name": "Databend Studio",
     "publisher": "dorylab",
-    "version": "0.2.2",
-    "minHostVersion": "0.41.0",
+    "version": "0.3.3",
+    "minHostVersion": "0.42.1",
     "schemaVersion": 2,
     "apiVersion": 2,
     "ui": {
@@ -20,7 +20,24 @@
             "sql.execute",
             "sql.write"
         ],
-        "methods": [],
+        "methods": [
+            "sqlRead_info",
+            "sqlRead_csvFormats",
+            "sqlRead_stages",
+            "sqlRead_files",
+            "sqlRead_inspect",
+            "sqlRead_snapshots",
+            "sqlRead_snapshot",
+            "sqlRead_diff",
+            "sqlRead_history",
+            "sqlWrite_create",
+            "sqlWrite_copy",
+            "sqlWrite_restore",
+            "sqlWrite_beginUpload",
+            "sqlWrite_chunk",
+            "sqlWrite_finishUpload",
+            "sqlWrite_cancelUpload"
+        ],
         "id": "databend",
         "name": "Databend",
         "entry": "driver/index.cjs",
@@ -91,8 +108,18 @@
     },
     "workspace": {
         "mode": "composed",
-        "defaultView": "explorer",
+        "defaultView": "overview",
         "views": [
+            {
+                "id": "overview",
+                "title": "Overview",
+                "titleI18n": {
+                    "zh": "概览",
+                    "ja": "概要",
+                    "es": "Resumen"
+                },
+                "path": "/"
+            },
             {
                 "id": "sql-console",
                 "builtin": "dory.sql-console"
@@ -100,6 +127,26 @@
             {
                 "id": "explorer",
                 "builtin": "dory.explorer"
+            },
+            {
+                "id": "stage",
+                "title": "Stage",
+                "titleI18n": {
+                    "zh": "Stage 文件",
+                    "ja": "ステージ",
+                    "es": "Stage"
+                },
+                "path": "/stage/"
+            },
+            {
+                "id": "time-travel",
+                "title": "Time Travel",
+                "titleI18n": {
+                    "zh": "时间旅行",
+                    "ja": "タイムトラベル",
+                    "es": "Viaje en el tiempo"
+                },
+                "path": "/time-travel/"
             }
         ]
     }

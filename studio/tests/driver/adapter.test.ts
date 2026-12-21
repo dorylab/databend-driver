@@ -6,7 +6,14 @@ test('composed sidebar and the host protocol match the adapter', async () => {
     const m = manifestSchema.parse(source);
     if (m.type !== 'datasource') throw Error();
     expect((await hello()).capabilities).toEqual(m.driver.capabilities);
-    expect(m.workspace.views.map((v) => ('builtin' in v ? v.builtin : v.id))).toEqual(['dory.sql-console', 'dory.explorer']);
+    expect(m.workspace.views.map((v) => ('builtin' in v ? v.builtin : v.id))).toEqual([
+        'overview',
+        'dory.sql-console',
+        'dory.explorer',
+        'stage',
+        'time-travel',
+    ]);
+    expect((await hello()).methods).toEqual(m.driver.methods);
     const signal = new AbortController().signal;
     const c = await open({ preview: true, remote: {} }, signal);
     try {
