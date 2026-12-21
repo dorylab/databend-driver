@@ -1,4 +1,4 @@
-import type { DriverNetwork } from '@getdory/driver-protocol';
+import type { DriverNetwork } from '@getdory/app-protocol';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { originFor, type Remote } from './engine/http';

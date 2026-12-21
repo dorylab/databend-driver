@@ -1,4 +1,4 @@
-import type { DriverNetwork } from '@getdory/driver-protocol';
+import type { DriverNetwork } from '@getdory/app-protocol';
 
 // The App Kit preview exercises the real HTTP parser without accessing a network.
 export const fixture: DriverNetwork = {

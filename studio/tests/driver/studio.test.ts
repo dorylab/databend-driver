@@ -74,6 +74,7 @@ test.skipIf(!process.env.STUDIO_TEST_ENDPOINT)(
         const connection = await open(
             { remote: { endpoint, username: process.env.STUDIO_TEST_USER!, password: process.env.STUDIO_TEST_PASSWORD ?? '' } },
             signal,
+            { fetch },
         );
         const invoke = async <T>(method: string, args: Record<string, unknown>) =>
             (await connection.invoke!({ method, args }, signal)) as T;

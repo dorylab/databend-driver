@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { DriverNetwork } from '@getdory/driver-protocol';
+import type { DriverNetwork } from '@getdory/app-protocol';
 import type { ConnectionInfo, Field, Inspection, Receipt, Result, Snapshot, SourceFile } from '../../shared/studio';
 import { configuration, identifier } from './engine/index';
 import { query } from './engine/http';
@@ -79,9 +79,9 @@ function selectColumn(format: string, key: string) {
     return identifier(key);
 }
 
-export function workbench(config: Parameters<typeof configuration>[0], network?: DriverNetwork) {
+export function workbench(config: Parameters<typeof configuration>[0], network: DriverNetwork) {
     const remote = configuration(config);
-    const fetcher = network?.fetch ?? fetch;
+    const fetcher = network.fetch;
     const upload = uploadSession(remote, fetcher);
     const lifetime = new AbortController();
 

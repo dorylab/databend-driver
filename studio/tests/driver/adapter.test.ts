@@ -1,6 +1,7 @@
 import { test, expect } from 'vitest';
 import { manifestSchema } from '@getdory/app-protocol';
-import { hello, open } from '../../driver/src/index';
+import { fixture } from '../../driver/src/preview';
+import { hello, open, test as testConnection } from '../../driver/src/index';
 import source from '../../dory.manifest.json';
 test('composed sidebar and the host protocol match the adapter', async () => {
     const m = manifestSchema.parse(source);
@@ -24,5 +25,35 @@ test('composed sidebar and the host protocol match the adapter', async () => {
         });
     } finally {
         await c.close();
+    }
+});
+
+test('the host transport handles connection checks, Explorer, SQL, Time Travel and Stage uploads', async () => {
+    expect(source.driver.httpEndpoint).toBe('endpoint');
+    const config = { remote: { endpoint: 'https://bend.fixture.invalid', username: 'tester' } };
+    const signal = new AbortController().signal;
+    const requests: string[] = [];
+    const network = {
+        fetch(url: string, init?: RequestInit) {
+            expect(new URL(url).origin).toBe(config.remote.endpoint);
+            requests.push(new URL(url).pathname);
+            return fixture.fetch(url, init);
+        },
+    };
+    await expect(open(config, signal)).rejects.toThrow('DRIVER_INCOMPATIBLE');
+    await testConnection(config, signal, network);
+    const driver = await open(config, signal, network);
+    try {
+        expect(await driver.listDatabases?.({}, signal)).toEqual([{ database: 'demo' }, { database: 'archive' }]);
+        await driver.executeSql?.({ sql: 'SHOW DATABASES', limit: 10, readOnly: true }, signal);
+        const invoke = (method: string, args: Record<string, unknown>) => driver.invoke!({ method, args }, signal);
+        expect(await invoke('sqlRead_snapshots', { database: 'demo', table: 'orders', offset: 0 })).toHaveLength(2);
+        const { id } = (await invoke('sqlWrite_beginUpload', { stage: '~', name: 'orders.csv', size: 2 })) as { id: string };
+        await invoke('sqlWrite_chunk', { id, offset: 0, data: 'MQo=' });
+        await expect(invoke('sqlWrite_finishUpload', { id })).resolves.toMatchObject({ path: expect.stringContaining('orders.csv') });
+        expect(requests.filter((path) => path === '/v1/query').length).toBeGreaterThanOrEqual(5);
+        expect(requests).toContain('/v1/upload_to_stage');
+    } finally {
+        await driver.close();
     }
 });

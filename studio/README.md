@@ -1,14 +1,16 @@
-# Databend Studio 0.3.3
+# Databend Studio 0.3.4
 
 Databend Studio opens on Overview. Use Stage for imports, Time Travel for historical data, or open Dory’s native Explorer and SQL Console. Overview only queries the server for connection details when requested. The reported warehouse is the configured name.
 
-This App API v2 workspace requires a host with Dory App Protocol 0.42.1 and the SQL method permission checks. The [driver-only build](../README.md) has its own release and protocol dependencies.
+This App API v2 workspace requires a host with Dory App Protocol 0.42.2 and the SQL method permission checks. The [driver-only build](../README.md) has its own release and protocol dependencies.
 
 ## Connect
 
 On Desktop, install the matching archive in App Center and create a Databend connection. The API v2 editor requires credentials again when editing. On self-hosted Web, a platform admin assigns the remote data source to an organization. Members with access select the assigned resource when creating a connection.
 
-Use the HTTPS tenant endpoint and warehouse from the Cloud Connect dialog or the SQL HTTP endpoint of a self-hosted query node, usually port 8000. Set the SQL username and password and optionally the database and role. Use HTTPS outside a trusted local environment. The endpoint must distinguish a SQL null from the string `NULL`.
+Use the HTTPS tenant endpoint and warehouse from the Cloud Connect dialog or the SQL HTTP endpoint of a self-hosted query node, usually port 8000. Set the SQL username and password and optionally the database and role. Use HTTPS outside a trusted local environment. On Desktop, use **SSH Tunnel** and **TLS/SSL** in the connection dialog. In self-hosted Web, a platform administrator configures these options on the remote source assignment. The default uses the endpoint scheme. For HTTPS, use system trust, supply a PEM CA, or select mutual TLS with a client certificate and private key. Explicit TLS modes require an `https://` endpoint. For SSH, supply the bastion host key fingerprint (SHA256) and a password or private key. Keep the database hostname in the endpoint so certificate verification uses the correct name.
+
+Dory handles the tunnel and certificates for connection tests, Explorer, SQL, Stage uploads and Time Travel. The endpoint must distinguish a SQL null from the string `NULL`.
 
 ## Stage
 

@@ -1,4 +1,10 @@
-# Databend Studio 0.3.3 验收记录
+# Databend Studio 0.3.4 本地验收
+
+使用支持 `driver.httpEndpoint` 的 Dory 开发版（宿主协议 0.42.2）。在 Dory 仓库运行 `node --import tsx scripts/acceptance/databend-desktop.mjs ../databend-studio/studio/dist --transport`，通过临时 SSH 服务和要求双向 TLS 的本地端点验证连接测试、创建、重新打开、原生 Explorer、SQL Console 和编辑。宿主另行检查了错误主机指纹、证书信任和主机名不匹配。
+
+插件测试覆盖宿主网络接口在查询、历史快照和 Stage 上传中的使用。临时自托管 Databend 的导入和恢复测试使用本机 HTTP。未连接 Databend Cloud。
+
+## 0.3.3 验收记录
 
 发布版要求 Dory 0.42.1 或更高版本。桌面端使用示例订单检查新增、删除、修改和字段高亮。隔离自托管数据库验证了唯一键、组合键、空值与重复键、分页及高精度小数。Linux ARM64 宿主验证了只读会话下的快照对比。
 
