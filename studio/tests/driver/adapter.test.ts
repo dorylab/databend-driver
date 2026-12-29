@@ -57,3 +57,31 @@ test('the host transport handles connection checks, Explorer, SQL, Time Travel a
         await driver.close();
     }
 });
+
+test('the native SQL path requires the host write flag and custom reads cannot activate it', async () => {
+    const statements: string[] = [];
+    const signal = new AbortController().signal;
+    const driver = await open({ remote: { endpoint: 'https://bend.fixture.invalid', username: 'reader' } }, signal, {
+        fetch(url, init) {
+            if (init?.body) statements.push(JSON.parse(String(init.body)).sql);
+            return fixture.fetch(url, init);
+        },
+    });
+    try {
+        statements.length = 0;
+        const params = { sql: 'CREATE TABLE approved (id INT)', limit: 10 };
+        expect(() => Reflect.apply(driver.executeSql!, driver, [params, signal])).toThrow('SQL_READ_ONLY');
+        expect(() => driver.executeSql!({ ...params, readOnly: true }, signal)).toThrow('SQL_READ_ONLY');
+        expect(() => driver.executeSql!({ sql: 'SELECT 1; DROP TABLE orders', limit: 10, readOnly: true }, signal)).toThrow(
+            'SQL_READ_ONLY',
+        );
+        await expect(
+            driver.invoke!({ method: 'sqlRead_rows', args: { table: 'orders', sql: params.sql, readOnly: false } }, signal),
+        ).rejects.toThrow('INVALID_REQUEST');
+        expect(statements).toEqual([]);
+        await driver.executeSql!({ ...params, readOnly: false }, signal);
+        expect(statements).toEqual([params.sql]);
+    } finally {
+        await driver.close();
+    }
+});

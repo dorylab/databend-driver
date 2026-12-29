@@ -1,4 +1,14 @@
-# Databend Studio 0.3.4 本地验收
+# Databend Studio 0.4.0 本地验收
+
+本次使用 Node.js 24、Dory App Kit 1.2.0 和支持 0.45.0 协议的开发版，在 macOS ARM64 和 Linux ARM64、x64 容器中验收。驱动单独版仍使用原有协议和构建流程。
+
+- 驱动单独版 17 项测试通过，Studio 常规 15 项测试通过。CI 在打包前执行这两组测试，包含元数据、聚合、跨会话续页、快照变化、截断、非法参数、只读 SQL、取消和写入失联。两个依赖专用数据库的 Studio 用例默认跳过。
+- App Kit 浏览器预览使用合成 HTTP 数据。通过 Chromium 检查英中日西四种语言的连接信息、浅色和深色主题、Stage 文件预览以及 Time Travel 快照对比。
+- 本机使用 Databend Query 1.2.895 内嵌引擎和临时回环 HTTP 适配器。数据库执行实际 SQL、分组与 FUSE 快照读。以 2,880 行订单核对 12 个月的收入及 120 行明细的三页结果，检查 UInt64、Decimal、NULL 和字段顺序。另在独立测试数据库用 6,120 行检查过滤、汇总、截断、视图、写入后旧游标失效与刷新。
+- 对本地和目录两种身份分别解包，按 0.3.4 → 0.4.0 → 0.3.4 顺序使用同一临时数据库，核对原生 SQL、Explorer 方法、已声明能力与工作区导航。
+- 独立自托管 Databend Server 1.2.881 的 HTTP 验收在 macOS ARM64、Linux ARM64 和 Linux x64（跨架构容器）各通过 17 项测试。包含 6,120 行聚合、数据变更后拒绝旧游标、Stage 上传、CSV、NDJSON、Parquet 导入、Time Travel 对比与恢复。未使用 Databend Cloud 账号。
+
+## 0.3.4 验收记录
 
 使用支持 `driver.httpEndpoint` 的 Dory 开发版（宿主协议 0.42.2）。在 Dory 仓库运行 `node --import tsx scripts/acceptance/databend-desktop.mjs ../databend-studio/studio/dist --transport`，通过临时 SSH 服务和要求双向 TLS 的本地端点验证连接测试、创建、重新打开、原生 Explorer、SQL Console 和编辑。宿主另行检查了错误主机指纹、证书信任和主机名不匹配。
 

@@ -217,3 +217,37 @@ test('import previews are inert and row values are encoded separately from ident
     expect(body.session.database).toBe('sales');
     await connection.close();
 });
+
+test('read-only SQL and read-only streams reject writes before touching the network', async () => {
+    const connection = await open(config, signal);
+    try {
+        for (const sql of [
+            'DELETE FROM orders',
+            'SELECT 1; DELETE FROM orders',
+            'SELECT * INTO target FROM orders',
+            'SELECT NEXT VALUE FOR order_sequence',
+            'SELECT side_effect(id) FROM orders',
+            'SELECT 1 /* comment */; INSERT INTO orders VALUES (1)',
+        ]) {
+            const params = { sql, readOnly: true, limit: 10 };
+            expect(() => connection.executeSql!(params, signal)).toThrow('SQL_READ_ONLY');
+            expect(() => connection.openSqlStream!(params, signal)).toThrow('SQL_READ_ONLY');
+        }
+        expect(fetch).toHaveBeenCalledTimes(1);
+    } finally {
+        await connection.close();
+    }
+});
+
+test('page schema drift or an unknown Boolean cannot change values silently', async () => {
+    const fetcher = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(page({ schema, data, next_uri: base + 'page/1' }))
+        .mockResolvedValueOnce(page({ schema: [...schema].reverse(), data }))
+        .mockResolvedValueOnce(page())
+        .mockResolvedValueOnce(page({ schema: [{ name: 'available', type: 'Nullable(Boolean)' }], data: [['maybe']] }))
+        .mockResolvedValue(page());
+    vi.stubGlobal('fetch', fetcher);
+    await expect(query(remote, 'SELECT * FROM t', undefined, 10, signal)).rejects.toThrow('INVALID_RESPONSE');
+    await expect(query(remote, 'SELECT available FROM t', undefined, 10, signal)).rejects.toThrow('INVALID_RESPONSE');
+});

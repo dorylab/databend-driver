@@ -1,8 +1,8 @@
-# Databend Studio 0.3.4
+# Databend Studio 0.4.0
 
 Databend Studio opens on Overview. Use Stage for imports, Time Travel for historical data, or open Dory’s native Explorer and SQL Console. Overview only queries the server for connection details when requested. The reported warehouse is the configured name.
 
-This App API v2 workspace requires a host with Dory App Protocol 0.42.2 and the SQL method permission checks. The [driver-only build](../README.md) has its own release and protocol dependencies.
+This App API v2 workspace requires Dory 0.45.0 or later and builds with Dory App Kit 1.2.0. The [driver-only build](../README.md) has its own release and protocol dependencies.
 
 ## Connect
 
@@ -11,6 +11,19 @@ On Desktop, install the matching archive in App Center and create a Databend con
 Use the HTTPS tenant endpoint and warehouse from the Cloud Connect dialog or the SQL HTTP endpoint of a self-hosted query node, usually port 8000. Set the SQL username and password and optionally the database and role. Use HTTPS outside a trusted local environment. On Desktop, use **SSH Tunnel** and **TLS/SSL** in the connection dialog. In self-hosted Web, a platform administrator configures these options on the remote source assignment. The default uses the endpoint scheme. For HTTPS, use system trust, supply a PEM CA, or select mutual TLS with a client certificate and private key. Explicit TLS modes require an `https://` endpoint. For SSH, supply the bastion host key fingerprint (SHA256) and a password or private key. Keep the database hostname in the endpoint so certificate verification uses the correct name.
 
 Dory handles the tunnel and certificates for connection tests, Explorer, SQL, Stage uploads and Time Travel. The endpoint must distinguish a SQL null from the string `NULL`.
+
+## Work, Chart, Report and Knowledge
+
+Knowledge reads the declared column names, types and nullability through `describeMetadata`. It shares the selected database and the `DESCRIBE TABLE` result with Explorer. A failed or truncated description is an error.
+
+With SQL read access, Work can query a table or view and reuse the result in Chart and Report. The driver accepts structured inputs for these two reads. Use the host’s authorized SQL path for a SQL statement.
+
+- `sqlRead_analyze` groups and aggregates all matching source rows in Databend. For example, `{"table":"orders","groupBy":["period"],"measures":[{"op":"sum","column":"amount","as":"revenue"}],"filter":{"status":"valid"}}` returns revenue by period. Supported operations are `sum`, `avg`, `min`, `max` and `count`. Omit `column` for a row count. Omit `groupBy` for a single result row.
+- `sqlRead_rows` returns details. For example, `{"table":"orders","columns":["id","amount"],"filter":{"status":"valid","note":null}}` selects valid orders with a SQL null note. Omitting `columns` selects every declared column.
+
+Both methods accept an optional `database` and combine equality filters with AND. Use exact field names. Large integers and decimals remain strings. The driver orders results by all selected detail fields or grouping keys. Each page recomputes the bounded result. FUSE reads use the latest snapshot when available. If the snapshot, query or ordered result changes between pages, start again from the first page. A refresh reads the current version.
+
+Pages contain up to 50 rows. The driver marks incomplete results as partial and disables replay when a result exceeds 5,000 rows, the 2 MiB wire limit or 8 MiB after expanding column names. Oversized rows may fail. Narrow the selection or use a source aggregate for larger data sets.
 
 ## Stage
 
@@ -54,6 +67,6 @@ Use Node.js 24 from this directory.
     npm run package
     npm run package:local
 
-The App Kit preview uses synthetic HTTP responses and discards uploads. The live test is opt-in. Set STUDIO_TEST_ENDPOINT, STUDIO_TEST_USER and STUDIO_TEST_PASSWORD for a disposable account that can manage a temporary database, Stage and file format. Never commit those variables. Run the root driver tests separately.
+The App Kit preview uses synthetic HTTP responses and discards uploads. The live tests are opt-in. Set STUDIO_TEST_ENDPOINT, STUDIO_TEST_USER and STUDIO_TEST_PASSWORD for a disposable account that can manage a temporary database, Stage and file format. The analysis test uses its own temporary database and verifies aggregation, view reads, typed filtering, continuations and refresh. Never commit those variables. Run the root driver tests separately.
 
 The adapter copies shared sources from ../driver/src during builds. Edit the shared source or the Studio adapter directly. For upgrades keep the original identity. Local packages use local.databend-studio and catalog packages use dory.databend-studio. Rolling back the app keeps the data written to Databend. See the [validation record](VALIDATION.md).

@@ -2,8 +2,8 @@
     "id": "dory.databend-studio",
     "name": "Databend Studio",
     "publisher": "dorylab",
-    "version": "0.3.4",
-    "minHostVersion": "0.42.2",
+    "version": "0.4.0",
+    "minHostVersion": "0.45.0",
     "schemaVersion": 2,
     "apiVersion": 2,
     "ui": {
@@ -21,6 +21,9 @@
             "sql.write"
         ],
         "methods": [
+            "describeMetadata",
+            "sqlRead_analyze",
+            "sqlRead_rows",
             "sqlRead_info",
             "sqlRead_csvFormats",
             "sqlRead_stages",
@@ -104,6 +107,20 @@
                     "ja": "ロール",
                     "es": "Rol"
                 }
+            }
+        ],
+        "reads": [
+            {
+                "method": "describeMetadata",
+                "description": "Declared schema, ordered columns, types and nullability for {database?, table} from DESCRIBE TABLE."
+            },
+            {
+                "method": "sqlRead_analyze",
+                "description": "Aggregate the full matching Databend table. Args {database?, table, groupBy?: string[], measures: [{op: \"sum\"|\"avg\"|\"min\"|\"max\"|\"count\", column: string, as: string}], filter?: {column: value}}. Omit column only for COUNT(*). Equality filters are ANDed. Supply exact names, unique aliases and no SQL. Large integers and decimals are returned as text."
+            },
+            {
+                "method": "sqlRead_rows",
+                "description": "Read matching Databend rows in deterministic column order. Args {database?, table, columns?: string[], filter?: {column: value}}. Equality filters are ANDed, null means IS NULL. Use exact names and no SQL. For totals use sqlRead_analyze. Large integers and decimals are returned as text."
             }
         ]
     },

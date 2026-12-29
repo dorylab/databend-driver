@@ -69,10 +69,14 @@ function decode(raw: string | null, type: string) {
     if (raw === null) return null;
     if (typeof raw !== 'string') throw Error('INVALID_RESPONSE');
     const base = type.replace(/^Nullable\((.*)\)$/i, '$1');
-    if (/^Boolean$/i.test(base)) return raw === 'true' || raw === '1';
+    if (/^Boolean$/i.test(base)) {
+        if (raw === 'true' || raw === '1') return true;
+        if (raw === 'false' || raw === '0') return false;
+        throw Error('INVALID_RESPONSE');
+    }
     if (/^(U?Int(8|16|32)|Float(32|64))$/i.test(base)) {
         const number = Number(raw);
-        if (Number.isFinite(number)) return number;
+        if (raw.trim() && Number.isFinite(number) && (!Number.isInteger(number) || Number.isSafeInteger(number))) return number;
     }
     return raw;
 }
@@ -164,6 +168,13 @@ export async function* pages(
             if (page.node_id) headers.set('X-DATABEND-STICKY-NODE', page.node_id);
             terminal = page.state === 'Failed' || page.state === 'Succeeded';
             if (page.error || page.state === 'Failed') throw sqlError(page.error);
+            if (
+                columns.length &&
+                page.schema?.length &&
+                (page.schema.length !== columns.length ||
+                    page.schema.some((field, i) => field.name !== columns[i].name || field.type !== columns[i].type))
+            )
+                throw Error('INVALID_RESPONSE');
             if (!columns.length && page.schema?.length) {
                 for (const field of page.schema) {
                     if (typeof field.name !== 'string' || typeof field.type !== 'string') throw Error('INVALID_RESPONSE');

@@ -3,10 +3,14 @@ import type { DriverNetwork } from '@getdory/app-protocol';
 import type { ConnectionInfo, Field, Inspection, Receipt, Result, Snapshot, SourceFile } from '../../shared/studio';
 import { configuration, identifier } from './engine/index';
 import { query } from './engine/http';
+import { analysis } from './analysis';
 import { compareSnapshots } from './diff';
 import { stage, uploadSession } from './upload';
 
 export const methods = [
+    'describeMetadata',
+    'sqlRead_analyze',
+    'sqlRead_rows',
     'sqlRead_info',
     'sqlRead_csvFormats',
     'sqlRead_stages',
@@ -152,6 +156,10 @@ export function workbench(config: Parameters<typeof configuration>[0], network: 
                 throw Error('CURSOR_EXPIRED');
         }
         switch (method) {
+            case 'describeMetadata':
+            case 'sqlRead_analyze':
+            case 'sqlRead_rows':
+                return analysis(method, args, remote.database ?? 'default', read);
             case 'sqlRead_info': {
                 const { rows } = await read('SELECT version(), current_role(), current_database()', 1);
                 const [version, role, database] = rows[0];

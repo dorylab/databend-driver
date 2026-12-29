@@ -44,6 +44,38 @@ export function identifier(value: string) {
     return '"' + value.replaceAll('"', '""') + '"';
 }
 
+export function describedColumns({ rows, truncated }: Awaited<ReturnType<typeof query>>) {
+    if (truncated) throw Error('RESULT_SCHEMA_TOO_LARGE');
+    if (!rows.length) throw Error('INVALID_RESPONSE');
+    return rows.map(([name, type, nullable]) => {
+        if (typeof name !== 'string' || !name || typeof type !== 'string' || !type || (nullable !== 'YES' && nullable !== 'NO'))
+            throw Error('INVALID_RESPONSE');
+        return { name, type, nullable: nullable === 'YES' };
+    });
+}
+
+// Only the host can authorize a write. Its SQL grammar is the permission boundary.
+// Reject missing flags, stacked statements, output clauses and calls outside the
+// supported aggregate set here as well, before submitting the HTTP request.
+function checkStatement(sql: string, readOnly: boolean) {
+    if (readOnly === false) return;
+    if (readOnly !== true || !/^\s*(SELECT|SHOW|DESC|DESCRIBE)\b/i.test(sql)) throw Error('SQL_READ_ONLY');
+    const token = /\s+|"(?:[^"\\\p{Cc}]|"")*"|'(?:[^'\\\p{Cc}]|'')*'|[a-z_][a-z_0-9]*|\d+|[.,;()*<>=!]/giuy;
+    let previous = '';
+    while (token.lastIndex < sql.length) {
+        const part = token.exec(sql)?.[0];
+        if (!part) throw Error('SQL_READ_ONLY');
+        if (!part.trim()) continue;
+        if (
+            previous === ';' ||
+            /^(INTO|NEXT|INSERT|UPDATE|DELETE|MERGE|COPY|CREATE|DROP|ALTER|TRUNCATE|CALL)$/i.test(part) ||
+            (part === '(' && !/^(COUNT|SUM|AVG|MIN|MAX)$/i.test(previous))
+        )
+            throw Error('SQL_READ_ONLY');
+        previous = part;
+    }
+}
+
 // Older HTTP handlers silently ignore format_null_as_str. Verify the wire
 // encoding before exposing a connection or running a user's statement.
 async function checkCompatibility(remote: Remote, signal: AbortSignal, request?: DriverNetwork['fetch']) {
@@ -92,6 +124,7 @@ export const open: Driver['open'] = async (options, opened, network): Promise<Dr
     );
     return {
         openSqlStream({ sql, database, limit, readOnly }, signal) {
+            checkStatement(sql, readOnly);
             const cursor = randomUUID(),
                 abort = new AbortController();
             const iterator = pages(
@@ -185,8 +218,7 @@ export const open: Driver['open'] = async (options, opened, network): Promise<Dr
         },
         async describeTable({ database, table }, signal) {
             const result = await run('DESCRIBE TABLE ' + identifier(table), database, 10000, signal);
-            if (result.truncated) throw Error('RESULT_SCHEMA_TOO_LARGE');
-            return result.rows.map(([name, type, nullable]) => ({ name: String(name), type: String(type), nullable: nullable === 'YES' }));
+            return describedColumns(result);
         },
         async scan({ database, table, offset, limit, columns }, signal) {
             if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 200)
@@ -208,7 +240,7 @@ export const open: Driver['open'] = async (options, opened, network): Promise<Dr
         },
         executeSql({ sql, database, limit, readOnly }, signal) {
             if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw Error('INVALID_PAGE');
-            if (readOnly && !/^\s*(SELECT|SHOW|DESC|DESCRIBE)\b/i.test(sql)) throw Error('SQL_READ_ONLY');
+            checkStatement(sql, readOnly);
             // The host authorizes the statement. Databend's HTTP handler parses
             // one statement; we never split batches or resubmit a statement.
             return run(sql, database, limit, signal, !readOnly);

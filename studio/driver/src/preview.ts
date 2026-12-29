@@ -14,8 +14,13 @@ export const fixture: DriverNetwork = {
         }
         if (new URL(url).pathname !== '/v1/query') return new Response(null, { status: 204 });
         const { sql, session } = JSON.parse(String(init?.body));
-        function result(names: string[], data: (string | null)[][]) {
-            return Response.json({ id: 'preview', state: 'Succeeded', schema: names.map((name) => ({ name, type: 'String' })), data });
+        function result(names: string[], data: (string | null)[][], types: string[] = []) {
+            return Response.json({
+                id: 'preview',
+                state: 'Succeeded',
+                schema: names.map((name, i) => ({ name, type: types[i] ?? 'String' })),
+                data,
+            });
         }
         if (sql.startsWith('SELECT 1,')) return result(['one', 'empty', 'literal'], [['1', null, 'NULL']]);
         if (sql.startsWith('SELECT version()')) return result(['version', 'role', 'database'], [['Preview', 'analyst', 'demo']]);
@@ -47,6 +52,16 @@ export const fixture: DriverNetwork = {
                     ['102', 'Tokyo'],
                     ['103', 'Berlin'],
                 ],
+            );
+        if (sql.startsWith('SELECT engine FROM system.tables')) return result(['engine'], [['FUSE']]);
+        if (sql.startsWith('SELECT snapshot_id FROM FUSE_SNAPSHOT(')) return result(['snapshot_id'], [['a'.repeat(32)]]);
+        if (sql.startsWith('SELECT COUNT(*) AS "total" FROM "demo"."orders" AT (SNAPSHOT') && sql.endsWith(') LIMIT 5001'))
+            return result(['total'], [['73']], ['UInt64']);
+        if (sql.startsWith('SELECT "id", "label" FROM "demo"."orders" AT (SNAPSHOT') && sql.endsWith(') ORDER BY 1, 2 LIMIT 5001'))
+            return result(
+                ['id', 'label'],
+                Array.from({ length: 73 }, (_, i) => [String(i + 1), 'orders ' + (i + 1)]),
+                ['UInt64', 'Nullable(String)'],
             );
         if (sql.includes('FROM FUSE_SNAPSHOT('))
             return result(

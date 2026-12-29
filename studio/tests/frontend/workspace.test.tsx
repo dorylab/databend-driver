@@ -22,5 +22,6 @@ test('hosts without SQL method authorization must reject this package', async ()
     const legacy = await import('@getdory/driver-protocol');
     expect(legacy.supportsHostVersion(source.minHostVersion, '0.41.3')).toBe(false);
     expect(legacy.manifestSchema.safeParse(source).success).toBe(false);
-    expect(source.minHostVersion).toBe('0.42.2');
+    expect(source.minHostVersion).toBe('0.45.0');
+    expect(manifestSchema.safeParse({ ...source, minHostVersion: '0.44.0' }).success).toBe(false);
 });
